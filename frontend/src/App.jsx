@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Login from './components/Login'
 import Register from './components/Register'
+import Dashboard from './components/Dashboard'
 import './App.css'
 
 function App() {
@@ -22,9 +23,13 @@ function App() {
     })
 
     const { data: { subscription } } =
-      supabase.auth.onAuthStateChange((_event, session) => {
+      supabase.auth.onAuthStateChange((event, session) => {
         setSession(session)
         setLoading(false)
+
+        if (event === 'SIGNED_OUT') {
+          setIsRegister(false)
+        }
       })
 
     return () => {
@@ -33,51 +38,29 @@ function App() {
     }
   }, [])
 
-  async function handleLogout() {
-    setMessage('')
-    const { error } = await supabase.auth.signOut()
-
-    if (error) {
-      setMessage(error.message)
-    } else {
-      setIsRegister(false)
-    }
-  }
-
   if (loading) {
     return <p>Loading...</p>
   }
 
   if (!session) {
-    return isRegister ? (
-      <Register
-        onSwitchToLogin={() => setIsRegister(false)}
-      />
-    ) : (
-      <Login
-        onSwitchToRegister={() => setIsRegister(true)}
-      />
+    return (
+      <>
+        {message && <p>{message}</p>}
+
+        {isRegister ? (
+          <Register
+            onSwitchToLogin={() => setIsRegister(false)}
+          />
+        ) : (
+          <Login
+            onSwitchToRegister={() => setIsRegister(true)}
+          />
+        )}
+      </>
     )
   }
 
-  const fullName =
-    session.user.user_metadata?.full_name || 'User'
-
-  const firstName = fullName.split(' ')[0]
-
-  return (
-    <div className="dashboard">
-      <h1>Taskflow</h1>
-      <h2>Welcome, {firstName}!</h2>
-      <p>{session.user.email}</p>
-
-      <button onClick={handleLogout}>
-        Sign out
-      </button>
-
-      {message && <p>{message}</p>}
-    </div>
-  )
+  return <Dashboard user={session.user} />
 }
 
 export default App
