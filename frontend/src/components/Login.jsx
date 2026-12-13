@@ -1,12 +1,15 @@
 
 import { useState } from 'react'
+import { Check, Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { supabase } from '../supabase'
+import './Auth.css'
 
 function Login({ onSwitchToRegister }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   async function handleLogin(e) {
     e.preventDefault()
@@ -21,8 +24,6 @@ function Login({ onSwitchToRegister }) {
 
       if (error) {
         setMessage(error.message)
-      } else {
-        setMessage('Login successful!')
       }
     } catch {
       setMessage('Login failed. Please try again.')
@@ -32,43 +33,108 @@ function Login({ onSwitchToRegister }) {
   }
 
   return (
-    <div className="auth-container">
-      <h1>Taskflow</h1>
-      <h2>Welcome back</h2>
-      <p>Sign in to manage your tasks.</p>
+    <div className="auth-page">
+      <div className="auth-wrapper">
 
-      <form onSubmit={handleLogin}>
-        <label>Email address</label>
-        <input
-          type="email"
-          placeholder="Enter your email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        <div className="auth-logo">
+          <div className="auth-logo-icon">
+            <Check size={26} />
+          </div>
 
-        <label>Password</label>
-        <input
-          type="password"
-          placeholder="Enter your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+          <span>
+            task<span className="auth-logo-blue">flow</span>
+          </span>
+        </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Signing in...' : 'Sign in'}
-        </button>
-      </form>
+        <div className="auth-card">
 
-      {message && <p>{message}</p>}
+          <div className="auth-heading">
+            <h1>Welcome back</h1>
+            <p>Sign in to manage your tasks.</p>
+          </div>
 
-      <p>
-        Don't have an account?{' '}
-        <button type="button" onClick={onSwitchToRegister}>
-          Create an account
-        </button>
-      </p>
+          <form className="auth-form" onSubmit={handleLogin}>
+
+            <div className="auth-field">
+              <label htmlFor="login-email">Email address</label>
+
+              <div className="auth-input-wrapper">
+                <Mail size={19} className="auth-input-icon" />
+
+                <input
+                  id="login-email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="auth-field">
+              <label htmlFor="login-password">Password</label>
+
+              <div className="auth-input-wrapper">
+                <Lock size={19} className="auth-input-icon" />
+
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="auth-password-toggle"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword
+                    ? <EyeOff size={19} />
+                    : <Eye size={19} />}
+                </button>
+              </div>
+            </div>
+
+            {message && (
+              <div className="auth-error" role="alert">
+                {message}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="auth-submit"
+              disabled={loading}
+            >
+              {loading ? 'Signing in...' : 'Sign in'}
+            </button>
+
+          </form>
+
+          <p className="auth-switch">
+            Don't have an account?{' '}
+            <button
+              type="button"
+              onClick={onSwitchToRegister}
+            >
+              Create an account
+            </button>
+          </p>
+
+        </div>
+
+        <p className="auth-footer">
+          Stay organized. Stay productive.
+        </p>
+
+      </div>
     </div>
   )
 }
