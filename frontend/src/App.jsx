@@ -1,27 +1,81 @@
+
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import Login from './components/Login'
+import Register from './components/Register'
+import './App.css'
 
 function App() {
-  const [message, setMessage] = useState('Connecting...')
+  const [session, setSession] = useState(null)
+  const [isRegister, setIsRegister] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [message, setMessage] = useState('')
 
   useEffect(() => {
-    async function testConnection() {
-      const { error } = await supabase.auth.getSession()
+    let active = true
 
-      if (error) {
-        setMessage('Connection error: ' + error.message)
-      } else {
-        setMessage('Supabase client initialized!')
-      }
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return
+      if (error) setMessage(error.message)
+      setSession(data.session)
+      setLoading(false)
+    })
+
+    const { data: { subscription } } =
+      supabase.auth.onAuthStateChange((_event, session) => {
+        setSession(session)
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
     }
-
-    testConnection()
   }, [])
 
+  async function handleLogout() {
+    setMessage('')
+    const { error } = await supabase.auth.signOut()
+
+    if (error) {
+      setMessage(error.message)
+    } else {
+      setIsRegister(false)
+    }
+  }
+
+  if (loading) {
+    return <p>Loading...</p>
+  }
+
+  if (!session) {
+    return isRegister ? (
+      <Register
+        onSwitchToLogin={() => setIsRegister(false)}
+      />
+    ) : (
+      <Login
+        onSwitchToRegister={() => setIsRegister(true)}
+      />
+    )
+  }
+
+  const fullName =
+    session.user.user_metadata?.full_name || 'User'
+
+  const firstName = fullName.split(' ')[0]
+
   return (
-    <div>
+    <div className="dashboard">
       <h1>Taskflow</h1>
-      <p>{message}</p>
+      <h2>Welcome, {firstName}!</h2>
+      <p>{session.user.email}</p>
+
+      <button onClick={handleLogout}>
+        Sign out
+      </button>
+
+      {message && <p>{message}</p>}
     </div>
   )
 }
